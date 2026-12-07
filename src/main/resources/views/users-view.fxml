@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox prefHeight="550.0" prefWidth="900.0" spacing="15.0"
+      xmlns="http://javafx.com/javafx/17.0.12"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.alexia.socialmediaapp.controller.UserControllers">
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+    </padding>
+    <children>
+        <!-- Left half: All Users -->
+        <VBox prefWidth="0.0" spacing="10.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label style="-fx-font-weight: bold;" text="Users" />
+                <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="nameColumn" prefWidth="120.0" text="Name" />
+                        <TableColumn fx:id="usernameColumn" prefWidth="120.0" text="Username" />
+                        <TableColumn fx:id="bioColumn" prefWidth="150.0" text="Bio" />
+                    </columns>
+                </TableView>
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Button fx:id="prevButton" mnemonicParsing="false" onAction="#onPrevPage" text="Prev" />
+                        <Label fx:id="pageLabel" text="Page 1 of 1" />
+                        <Button fx:id="nextButton" mnemonicParsing="false" onAction="#onNextPage" text="Next" />
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#onDeleteUser" text="Delete" />
+                        <Button mnemonicParsing="false" onAction="#onEditUser" text="Edit" />
+                        <Button mnemonicParsing="false" onAction="#onAddUser" text="Add" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+
+        <!-- Right half: Selected User's Friends & Friend Requests -->
+        <VBox prefWidth="0.0" spacing="10.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label style="-fx-font-weight: bold;" text="Friends" />
+                <TableView fx:id="friendsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="fNameColumn" prefWidth="120.0" text="Name" />
+                        <TableColumn fx:id="fUsernameColumn" prefWidth="120.0" text="Username" />
+                        <TableColumn fx:id="fBioColumn" prefWidth="150.0" text="Bio" />
+                    </columns>
+                </TableView>
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Button fx:id="fPrevButton" mnemonicParsing="false" onAction="#onPrevPageFriend" text="Prev" />
+                        <Label fx:id="fPageLabel" text="Page 1 of 1" />
+                        <Button fx:id="fNextButton" mnemonicParsing="false" onAction="#onNextPageFriend" text="Next" />
+                    </children>
+                </HBox>
+
+                <Label style="-fx-font-weight: bold;" text="Received Friend Requests" />
+                <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="reqFromColumn" prefWidth="130.0" text="From" />
+                        <TableColumn fx:id="reqStatusColumn" prefWidth="110.0" text="Status" />
+                        <TableColumn fx:id="reqDateColumn" prefWidth="140.0" text="Date" />
+                    </columns>
+                </TableView>
+                <HBox alignment="CENTER" spacing="10.0">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#onAcceptRequest" text="Accept" />
+                        <Button mnemonicParsing="false" onAction="#onRejectRequest" text="Reject" />
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Label text="Send request to:" />
+                        <TextField fx:id="targetUsernameField" promptText="Username" HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#onSendRequest" text="Send" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</HBox>

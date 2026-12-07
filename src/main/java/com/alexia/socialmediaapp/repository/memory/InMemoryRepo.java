@@ -1,6 +1,7 @@
-package com.alexia.socialmediaapp.repository;
+package com.alexia.socialmediaapp.repository.memory;
 import com.alexia.socialmediaapp.domain.Entity;
 import com.alexia.socialmediaapp.exceptions.RepoException;
+import com.alexia.socialmediaapp.repository.Repository;
 
 import java.util.Map;
 import java.util.Optional;

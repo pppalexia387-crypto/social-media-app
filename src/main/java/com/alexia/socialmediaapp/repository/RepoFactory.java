@@ -1,17 +1,12 @@
 package com.alexia.socialmediaapp.repository;
 
-import com.alexia.socialmediaapp.domain.Friendship;
-import com.alexia.socialmediaapp.domain.Tuple;
-import com.alexia.socialmediaapp.domain.UserAccount;
-import com.alexia.socialmediaapp.domain.UserProfile;
-import com.alexia.socialmediaapp.domain.validators.FriendshipValidator;
-import com.alexia.socialmediaapp.domain.validators.UserAccountValidator;
-import com.alexia.socialmediaapp.domain.validators.UserProfileValidator;
+import com.alexia.socialmediaapp.domain.*;
 import com.alexia.socialmediaapp.domain.validators.Validator;
 import com.alexia.socialmediaapp.exceptions.RepoException;
+import com.alexia.socialmediaapp.repository.db.DbRepoFactory;
+import com.alexia.socialmediaapp.repository.file.FileRepoFactory;
+import com.alexia.socialmediaapp.repository.memory.MemoryRepoFactory;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -23,6 +18,7 @@ import java.util.function.Supplier;
 public interface RepoFactory {
     /**
      * Creates a repository for managing user profiles.
+     *
      * @param validator the validator used to enforce user profile rules
      * @return a configured repository instance for UserProfile entities
      */
@@ -30,36 +26,38 @@ public interface RepoFactory {
 
     /**
      * Creates a repository for managing user accounts.
+     *
      * @param validator the validator used to enforce user account rules
      * @return a configured repository instance for UserAccount entities
      */
     Repository<Integer, UserAccount> createUserAccountRepo(Validator<UserAccount> validator);
 
     /**
+     * Creates a repository for managing friend requests.
+     *
+     * @param validator the validator used to enforce request rules
+     * @return a configured repository instance for FriendRequest entities
+     */
+    Repository<Integer, FriendRequest> createFriendRequestRepo(Validator<FriendRequest> validator);
+
+    /**
      * Creates a repository for managing friendships.
+     *
      * @param validator the validator used to enforce friendship rules
      * @return a configured repository instance for Friendship entities
      */
     Repository<Tuple<Integer, Integer>, Friendship> createFriendshipRepo(Validator<Friendship> validator);
     /**
-     * Reads the specified configuration file and instantiates the appropriate
-     * RepoFactory implementation (Memory, File, or Database).
+     * Instantiates the appropriate RepoFactory implementation (Memory, File, or Database)
+     * based on the provided configuration properties.
      *
-     * @param configFileName the name of the configuration file located in the resources folder
+     * @param props the loaded configuration properties
      * @return a configured instance of RepoFactory based on the 'repo.type' property
-     * @throws RepoException if the configuration file is not found, cannot be read,
-     *                       is missing required properties, or contains an invalid repository type
+     * @throws RepoException if properties are null, missing required keys, or contain an invalid repository type
      */
-    static RepoFactory createFactory(String configFileName) {
-        Properties props = new Properties();
-
-        try (InputStream input = RepoFactory.class.getClassLoader().getResourceAsStream(configFileName)) {
-            if (input == null) {
-                throw new RepoException("Unable to find '" + configFileName + "' in the resources folder.");
-            }
-            props.load(input);
-        } catch (IOException e) {
-            throw new RepoException("Error reading config file: " + e.getMessage(), e);
+    static RepoFactory createFactory(Properties props) {
+        if (props == null) {
+            throw new RepoException("Configuration properties cannot be null.");
         }
 
         String typeStr = props.getProperty("repo.type");
@@ -110,4 +108,4 @@ public interface RepoFactory {
 
         return selectedSupplier.get();
     }
-};
+}

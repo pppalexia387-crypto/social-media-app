@@ -34,6 +34,7 @@ public interface Repository<ID, T extends Entity<ID>> {
                         .filter(filter)
                         .collect(Collectors.toCollection(ArrayList::new));
         };
+
         default Stream<T> iteratorStream(){
                 return StreamSupport.stream(findAll().spliterator(),false);
         }

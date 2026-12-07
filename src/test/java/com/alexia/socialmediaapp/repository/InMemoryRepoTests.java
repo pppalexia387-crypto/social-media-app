@@ -2,6 +2,7 @@ package com.alexia.socialmediaapp.repository;
 
 import com.alexia.socialmediaapp.domain.UserAccount;
 import com.alexia.socialmediaapp.exceptions.RepoException;
+import com.alexia.socialmediaapp.repository.memory.InMemoryRepo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

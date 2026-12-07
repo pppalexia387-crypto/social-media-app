@@ -1,13 +1,8 @@
-package com.alexia.socialmediaapp.repository;
+package com.alexia.socialmediaapp.repository.db;
 
-import com.alexia.socialmediaapp.domain.Friendship;
-import com.alexia.socialmediaapp.domain.Tuple;
-import com.alexia.socialmediaapp.domain.UserAccount;
-import com.alexia.socialmediaapp.domain.UserProfile;
-import com.alexia.socialmediaapp.domain.validators.FriendshipValidator;
-import com.alexia.socialmediaapp.domain.validators.UserAccountValidator;
-import com.alexia.socialmediaapp.domain.validators.UserProfileValidator;
+import com.alexia.socialmediaapp.domain.*;
 import com.alexia.socialmediaapp.domain.validators.Validator;
+import com.alexia.socialmediaapp.repository.*;
 
 public class DbRepoFactory implements RepoFactory {
     private final String dbUrl;
@@ -33,5 +28,10 @@ public class DbRepoFactory implements RepoFactory {
     @Override
     public Repository<Tuple<Integer, Integer>, Friendship> createFriendshipRepo(Validator<Friendship> validator) {
         return new FriendshipDbRepo(dbUrl, dbUser, dbPassword, validator);
+    }
+
+    @Override
+    public Repository<Integer, FriendRequest> createFriendRequestRepo(Validator<FriendRequest> validator){
+        return new FriendRequestDbRepo(dbUrl,dbUser,dbPassword,validator);
     }
 }

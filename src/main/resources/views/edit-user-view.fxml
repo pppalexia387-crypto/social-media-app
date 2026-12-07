@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefWidth="400.0" spacing="10.0"
+      xmlns="http://javafx.com/javafx/17.0.12"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.alexia.socialmediaapp.controller.EditUserController">
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+    </padding>
+    <children>
+        <GridPane hgap="10.0" vgap="10.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="NEVER" prefWidth="90.0" />
+                <ColumnConstraints hgrow="ALWAYS" />
+            </columnConstraints>
+            <children>
+                <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <TextField fx:id="nameField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Username:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <TextField fx:id="usernameField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            </children>
+        </GridPane>
+
+        <VBox fx:id="bioBox" spacing="5.0">
+            <children>
+                <Label text="Bio:" />
+                <TextArea fx:id="bioField" prefRowCount="3" wrapText="true" />
+            </children>
+        </VBox>
+
+        <GridPane fx:id="accountBox" hgap="10.0" vgap="10.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="NEVER" prefWidth="90.0" />
+                <ColumnConstraints hgrow="ALWAYS" />
+            </columnConstraints>
+            <children>
+                <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <TextField fx:id="emailField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                <Label text="Phone:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <TextField fx:id="phoneField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <Label text="Password:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <PasswordField fx:id="passwordField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            </children>
+        </GridPane>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button mnemonicParsing="false" onAction="#onSave" text="Save" />
+                <Button mnemonicParsing="false" onAction="#onCancel" text="Cancel" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

@@ -1,9 +1,10 @@
-package com.alexia.socialmediaapp.repository;
+package com.alexia.socialmediaapp.repository.file;
 
 import com.alexia.socialmediaapp.domain.Entity;
 import com.alexia.socialmediaapp.domain.validators.Validator;
 import com.alexia.socialmediaapp.exceptions.RepoException;
 import com.alexia.socialmediaapp.exceptions.ValidationException;
+import com.alexia.socialmediaapp.repository.memory.InMemoryRepo;
 
 import java.io.IOException;
 import java.nio.file.Files;

@@ -1,16 +1,14 @@
-package com.alexia.socialmediaapp.repository;
+package com.alexia.socialmediaapp.repository.file;
 
 import com.alexia.socialmediaapp.domain.*;
-import com.alexia.socialmediaapp.domain.validators.FriendshipValidator;
-import com.alexia.socialmediaapp.domain.validators.UserAccountValidator;
-import com.alexia.socialmediaapp.domain.validators.UserProfileValidator;
 import com.alexia.socialmediaapp.domain.validators.Validator;
 import com.alexia.socialmediaapp.exceptions.RepoException;
+import com.alexia.socialmediaapp.repository.RepoFactory;
+import com.alexia.socialmediaapp.repository.Repository;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
-import java.util.function.Function;
 
 public class FileRepoFactory implements RepoFactory {
     private final String profileFileName;
@@ -80,6 +78,11 @@ public class FileRepoFactory implements RepoFactory {
         },entity->{
             return entity.getId()+";"+entity.getEmail()+ ";" + entity.getPhoneNr() + ";" +entity.getPassword()+";"+ entity.getCreatedAt();
         },accountFileName,validator,(Set<Integer> existingKeys)-> existingKeys.stream().mapToInt(id -> id).max().orElse(0) + 1);
+    }
+
+    @Override
+    public Repository<Integer, FriendRequest> createFriendRequestRepo(Validator<FriendRequest> validator) {
+        return null;
     }
 
     @Override

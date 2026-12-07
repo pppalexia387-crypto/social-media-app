@@ -3,6 +3,9 @@ package com.alexia.socialmediaapp.service;
 import com.alexia.socialmediaapp.domain.UserAccount;
 import com.alexia.socialmediaapp.domain.UserProfile;
 import com.alexia.socialmediaapp.exceptions.ServiceException;
+import com.alexia.socialmediaapp.utils.observer.Observable;
+import com.alexia.socialmediaapp.utils.paging.Page;
+import com.alexia.socialmediaapp.utils.paging.Pageable;
 
 
 import java.util.Optional;
@@ -11,7 +14,7 @@ import java.util.Optional;
  * Service interface for managing user-related operations.
  * Orchestrates actions between the UserAccount and UserProfile repositories.
  */
-public interface UserService {
+public interface UserService extends Observable {
 
     /**
      * Creates and saves a new user account and its associated public profile.
@@ -67,4 +70,15 @@ public interface UserService {
      * @throws ServiceException if the provided id is null
      */
     Optional<UserProfile> getProfileDetails(Integer id);
+    /**
+     * Retrieves a page of user profiles.
+     *
+     * @param pageable pagination parameters (0-indexed page number and page size)
+     * @return a {@link Page} of {@link UserProfile} entities
+     * @throws IllegalArgumentException      if {@code pageable} is null or invalid
+     * @throws UnsupportedOperationException if the underlying repository does not support pagination
+     */
+    Page<UserProfile> getUsersOnPage(Pageable pageable);
+
+    void updateUserProfile(Integer id, String name, String userName, String bio);
 }

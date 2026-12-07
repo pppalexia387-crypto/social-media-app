@@ -8,6 +8,10 @@ import com.alexia.socialmediaapp.exceptions.RepoException;
 import com.alexia.socialmediaapp.exceptions.ServiceException;
 import com.alexia.socialmediaapp.exceptions.ValidationException;
 import com.alexia.socialmediaapp.repository.Repository;
+import com.alexia.socialmediaapp.repository.db.PagingRepository;
+import com.alexia.socialmediaapp.utils.observer.Observer;
+import com.alexia.socialmediaapp.utils.paging.Page;
+import com.alexia.socialmediaapp.utils.paging.Pageable;
 
 import java.util.*;
 
@@ -20,7 +24,7 @@ public class UserServiceImpl implements UserService {
     private final Repository<Tuple<Integer, Integer>, Friendship> friendshipRepo;
     private final Validator<UserAccount> accountValidator;
     private final Validator<UserProfile> profileValidator;
-
+    private final List<Observer> obs = new ArrayList<>();
     /**
      * Constructs a new UserServiceImpl with the necessary repositories and validators.
      *
@@ -78,6 +82,7 @@ public class UserServiceImpl implements UserService {
         accountRepo.save(userA);
         userP.setId(userA.getId());
         profileRepo.save(userP);
+        notifyObservers();
     }
 
     /**
@@ -92,6 +97,7 @@ public class UserServiceImpl implements UserService {
         accountRepo.delete(id);
         profileRepo.delete(id);
         deleteAllFriendshipsForUser(id);
+        notifyObservers();
     }
 
     /**
@@ -114,6 +120,7 @@ public class UserServiceImpl implements UserService {
         accountRepo.delete(id);
         profileRepo.delete(id);
         deleteAllFriendshipsForUser(id);
+        notifyObservers();
     }
 
     /**
@@ -185,5 +192,72 @@ public class UserServiceImpl implements UserService {
                 .ifPresent(userName -> {
                     throw new RepoException("Corrupt data: Duplicate username '" + userName + "' found in file.");
                 });
+    }
+    @Override
+    public Page<UserProfile> getUsersOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null!");
+        }
+        if (pageable.getPageNumber() < 0 || pageable.getPageSize() <= 0) {
+            throw new IllegalArgumentException("Page number must be >= 0 and page size must be > 0.");
+        }
+        if (profileRepo instanceof PagingRepository<Integer, UserProfile> pagingRepo) {
+            return pagingRepo.findAllOnPage(pageable);
+        }
+        throw new UnsupportedOperationException("Pagination is only supported for DATABASE repositories.");
+    }
+
+    /**
+     * Updates the profile details (name, username, and bio) of an existing user.
+     *
+     * @param id       the unique identifier of the user profile to update
+     * @param name     the new full name of the user
+     * @param userName the new username for the user (must be unique among all users)
+     * @param bio      the new biography text for the user
+     * @throws IllegalArgumentException if {@code id} is {@code null}
+     * @throws ServiceException         if no user exists with the given {@code id},
+     *                                  or if {@code userName} is already taken by another user
+     * @throws ValidationException      if the updated user profile fails validation
+     * @throws RepoException            if a repository error occurs during lookup or update
+     */
+    @Override
+    public void updateUserProfile(Integer id, String name, String userName, String bio) {
+        if (id == null) {
+            throw new IllegalArgumentException("Id cannot be null!");
+        }
+
+        UserProfile user = profileRepo.findOne(id)
+                .orElseThrow(() -> new ServiceException("User does not exist!"));
+
+        boolean usernameTaken = profileRepo.findAll(UserProfileCriteria.hasUserName(userName))
+                .stream()
+                .anyMatch(p -> !p.getId().equals(id));
+        if (usernameTaken) {
+            throw new ServiceException("Username is already taken!");
+        }
+
+        user.setName(name);
+        user.setUserName(userName);
+        user.setBio(bio);
+
+        profileValidator.validate(user);
+        profileRepo.update(user);
+        notifyObservers();
+    }
+
+    @Override
+    public void addObserver(Observer o) {
+        if(o!=null && !obs.contains(o))obs.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o) {
+        if(o!=null)obs.remove(o);
+
+    }
+
+    @Override
+    public void notifyObservers() {
+        obs.forEach(observer -> observer.update("Users have been updated!"));
     }
 }

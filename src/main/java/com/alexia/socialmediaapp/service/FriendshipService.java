@@ -1,10 +1,14 @@
 package com.alexia.socialmediaapp.service;
 
 import com.alexia.socialmediaapp.domain.Friendship;
+import com.alexia.socialmediaapp.domain.UserProfile;
 import com.alexia.socialmediaapp.exceptions.ServiceException;
+import com.alexia.socialmediaapp.utils.observer.Observable;
+import com.alexia.socialmediaapp.utils.paging.Page;
+import com.alexia.socialmediaapp.utils.paging.Pageable;
 
 
-public interface FriendshipService {
+public interface FriendshipService extends Observable {
 
     /**
      * Creates a new friendship between two users.
@@ -31,4 +35,15 @@ public interface FriendshipService {
      * @return an {@code Iterable} of all friendships
      */
     Iterable<Friendship> getAllFriendships();
+
+    /**
+     * Retrieves a paginated list of friends for the specified user.
+     *
+     * @param userId   the ID of the user whose friends are to be retrieved
+     * @param pageable pagination parameters (0-indexed page number and page size)
+     * @return a {@link Page} containing the user's friends on the requested page
+     * @throws IllegalArgumentException      if {@code userId} or {@code pageable} is null or invalid
+     * @throws UnsupportedOperationException if the underlying repository does not support pagination
+     */
+    Page<UserProfile> getFriendsOnPage(Integer userId, Pageable pageable);
 }

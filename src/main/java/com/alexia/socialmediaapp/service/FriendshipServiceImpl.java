@@ -8,7 +8,14 @@ import com.alexia.socialmediaapp.exceptions.RepoException;
 import com.alexia.socialmediaapp.exceptions.ServiceException;
 import com.alexia.socialmediaapp.exceptions.ValidationException;
 import com.alexia.socialmediaapp.repository.Repository;
+import com.alexia.socialmediaapp.repository.db.FriendshipDbRepo;
+import com.alexia.socialmediaapp.utils.observer.Observer;
+import com.alexia.socialmediaapp.utils.paging.Page;
+import com.alexia.socialmediaapp.utils.paging.Pageable;
 
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -20,7 +27,7 @@ public class FriendshipServiceImpl implements FriendshipService {
     private final Repository<Tuple<Integer, Integer>, Friendship> friendshipRepo;
     private final Repository<Integer, UserProfile> profileRepo;
     private final Validator<Friendship> friendshipValidator;
-
+    private final List<Observer> obs= new ArrayList<>();
     /**
      * Constructs a FriendshipServiceImpl with the required repositories and validator.
      *
@@ -70,6 +77,7 @@ public class FriendshipServiceImpl implements FriendshipService {
         if (result.isPresent()) {
             throw new ServiceException("These users are already friends.");
         }
+        notifyObservers();
     }
 
     /**
@@ -91,6 +99,7 @@ public class FriendshipServiceImpl implements FriendshipService {
         if (result.isEmpty()) {
             throw new ServiceException("Friendship does not exist.");
         }
+        notifyObservers();
     }
 
     /**
@@ -120,5 +129,40 @@ public class FriendshipServiceImpl implements FriendshipService {
                 .ifPresent(f -> {
                     throw new RepoException("Corrupt data: Friendship " + f.getUser1Id() + "/" + f.getUser2Id() + " contains deleted or fake user IDs.");
                 });
+    }
+    @Override
+    public Page<UserProfile> getFriendsOnPage(Integer userId, Pageable pageable) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID cannot be null!");
+        }
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null!");
+        }
+        if (pageable.getPageNumber() < 0 || pageable.getPageSize() <= 0) {
+            throw new IllegalArgumentException("Page number must be >= 0 and page size must be > 0.");
+        }
+        if (profileRepo.findOne(userId).isEmpty()) {
+            throw new ServiceException("User with ID " + userId + " does not exist!");
+        }
+        if (friendshipRepo instanceof FriendshipDbRepo friendshipDbRepo) {
+            return friendshipDbRepo.findFriendsOnPage(userId, pageable);
+        }
+        throw new UnsupportedOperationException("Pagination is only supported for DATABASE repositories.");
+    }
+
+    @Override
+    public void addObserver(Observer o) {
+        if(o!=null && !obs.contains(o))
+            obs.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o) {
+        if(o!=null)obs.remove(o);
+    }
+
+    @Override
+    public void notifyObservers() {
+        obs.forEach(observer -> observer.update("Friendships have been updated!"));
     }
 }

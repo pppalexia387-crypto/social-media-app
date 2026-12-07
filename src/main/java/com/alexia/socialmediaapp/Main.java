@@ -15,19 +15,52 @@ import com.alexia.socialmediaapp.repository.*;
 import com.alexia.socialmediaapp.service.*;
 import com.alexia.socialmediaapp.ui.ConsoleUI;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
+import java.util.Properties;
 
 public class Main {
+
+    private static Properties loadProperties(String configFileName) {
+        Properties props = new Properties();
+        try (InputStream input = Main.class.getClassLoader().getResourceAsStream(configFileName)) {
+            if (input == null) {
+                throw new IllegalArgumentException("Unable to find '" + configFileName + "' in resources.");
+            }
+            props.load(input);
+        } catch (IOException e) {
+            throw new RepoException("Error reading config file: " + e.getMessage(), e);
+        }
+        return props;
+    }
+
+    private static int getPageSize(Properties props) {
+        String pageSizeStr = props.getProperty("page.size");
+        if (pageSizeStr == null || pageSizeStr.isBlank()) {
+            throw new IllegalArgumentException("Missing 'page.size' property in configuration.");
+        }
+
+        int pageSize = Integer.parseInt(pageSizeStr.trim());
+        if (pageSize <= 0) {
+            throw new IllegalArgumentException("'page.size' must be greater than 0.");
+        }
+        return pageSize;
+    }
+
     public static void main(String[] args) {
         try {
-            //validators
+            // config
+            Properties props = loadProperties("config.properties");
+
+            // validators
             Validator<UserProfile> profileValidator = new UserProfileValidator();
             Validator<UserAccount> accountValidator = new UserAccountValidator();
             Validator<Friendship> friendshipValidator = new FriendshipValidator();
 
-            //lambda validators
+            // lambda validators
             Validator<UserProfile> profile = entity -> {
-                if(entity.getUserName().length() > 25)
+                if (entity.getUserName().length() > 25)
                     throw new ValidationException("Username cannot exceed 25 characters!");
             };
 
@@ -41,17 +74,17 @@ public class Main {
             };
 
             Validator<Friendship> friend = entity -> {
-                if(entity.getFriendsFrom().isAfter(Instant.now()))
+                if (entity.getFriendsFrom().isAfter(Instant.now()))
                     throw new ValidationException("A friendship cannot be from the future!");
             };
 
-            //final validators
+            // final validators
             profileValidator = profileValidator.andThen(profile);
             accountValidator = accountValidator.andThen(account);
             friendshipValidator = friendshipValidator.andThen(friend);
 
             // factory
-            RepoFactory factory = RepoFactory.createFactory("config.properties");
+            RepoFactory factory = RepoFactory.createFactory(props);
 
             // repos
             Repository<Integer, UserProfile> profileRepo = factory.createUserProfileRepo(profileValidator);
@@ -68,7 +101,8 @@ public class Main {
             friendshipService.verifyFileIntegrity();
 
             // console
-            ConsoleUI consoleUI = new ConsoleUI(userService, friendshipService, networkService);
+            int pageSize = getPageSize(props);
+            ConsoleUI consoleUI = new ConsoleUI(userService, friendshipService, networkService, pageSize);
             consoleUI.run();
 
         } catch (ValidationException | RepoException | ServiceException | IllegalArgumentException | UnsupportedOperationException exp) {

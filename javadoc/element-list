@@ -1,0 +1,10 @@
+com.alexia.socialmediaapp
+com.alexia.socialmediaapp.domain
+com.alexia.socialmediaapp.domain.validators
+com.alexia.socialmediaapp.exceptions
+com.alexia.socialmediaapp.repository
+com.alexia.socialmediaapp.repository.db
+com.alexia.socialmediaapp.repository.file
+com.alexia.socialmediaapp.repository.memory
+com.alexia.socialmediaapp.service
+com.alexia.socialmediaapp.ui

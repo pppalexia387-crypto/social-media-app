@@ -7,7 +7,7 @@ import com.alexia.socialmediaapp.domain.UserProfile;
 import com.alexia.socialmediaapp.domain.validators.UserAccountValidator;
 import com.alexia.socialmediaapp.domain.validators.UserProfileValidator;
 import com.alexia.socialmediaapp.exceptions.ServiceException;
-import com.alexia.socialmediaapp.repository.InMemoryRepo;
+import com.alexia.socialmediaapp.repository.memory.InMemoryRepo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
